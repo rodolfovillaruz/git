@@ -900,6 +900,7 @@ BUILT_INS += git-cherry-pick$X
 BUILT_INS += git-format-patch$X
 BUILT_INS += git-format-rev$X
 BUILT_INS += git-fsck-objects$X
+BUILT_INS += git-lg$X
 BUILT_INS += git-init$X
 BUILT_INS += git-maintenance$X
 BUILT_INS += git-merge-subtree$X

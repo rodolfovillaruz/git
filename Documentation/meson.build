@@ -77,6 +77,7 @@ manpages = {
   'git-instaweb.adoc' : 1,
   'git-interpret-trailers.adoc' : 1,
   'git-last-modified.adoc' : 1,
+  'git-lg.adoc' : 1,
   'git-log.adoc' : 1,
   'git-ls-files.adoc' : 1,
   'git-ls-remote.adoc' : 1,

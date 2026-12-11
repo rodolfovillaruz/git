@@ -35,6 +35,7 @@
 #include "remote.h"
 #include "string-list.h"
 #include "parse-options.h"
+#include "strvec.h"
 #include "line-log.h"
 #include "branch.h"
 #include "version.h"
@@ -865,6 +866,43 @@ int cmd_log(int argc,
 
 	release_revisions(&rev);
 	log_config_release(&cfg);
+	return ret;
+}
+
+static const char * const builtin_lg_usage[] = {
+	N_("git lg [<log-options>] [<revision-range>] [[--] <path>...]"),
+	NULL
+};
+
+/*
+ * "git lg" is "git log" showing a one-line-per-commit graph of all refs.
+ * Any arguments are passed through to "git log" after the defaults, so
+ * they can override them (e.g. "git lg --date=iso" or "git lg main").
+ */
+int cmd_lg(int argc,
+	   const char **argv,
+	   const char *prefix,
+	   struct repository *repo)
+{
+	struct strvec args = STRVEC_INIT;
+	struct option lg_options[] = { OPT_END() };
+	const char **argv_copy;
+	int ret;
+
+	show_usage_with_options_if_asked(argc, argv, builtin_lg_usage, lg_options);
+
+	strvec_pushl(&args, "lg", "--graph", "--all", "--date=short",
+		     "--format=%C(auto)%h%d %s %C(dim)%an, %ad%C(reset)",
+		     NULL);
+	for (int i = 1; i < argc; i++)
+		strvec_push(&args, argv[i]);
+
+	/* cmd_log() may rearrange its argv, so hand it a disposable copy. */
+	DUP_ARRAY(argv_copy, args.v, args.nr + 1);
+	ret = cmd_log(args.nr, argv_copy, prefix, repo);
+
+	free(argv_copy);
+	strvec_clear(&args);
 	return ret;
 }
 

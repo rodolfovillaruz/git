@@ -1,0 +1,48 @@
+git-lg(1)
+=========
+
+NAME
+----
+git-lg - Show a compact commit graph of all refs
+
+
+SYNOPSIS
+--------
+[synopsis]
+git lg [<log-options>] [<revision-range>] [[--] <path>...]
+
+DESCRIPTION
+-----------
+
+Shows the commit history of all refs as a graph, one line per commit,
+with abbreviated hash, ref names, subject, author and date.
+
+It is a shorthand for:
+
+----
+git log --graph --all --date=short \
+	--format='%C(auto)%h%d %s %C(dim)%an, %ad%C(reset)'
+----
+
+Any options and arguments are passed on to linkgit:git-log[1] after the
+defaults above, so they can narrow or override them.
+
+EXAMPLES
+--------
+
+`git lg -20`::
+	Show the 20 most recent commits.
+
+`git lg -- src/`::
+	Show only commits that touch the `src/` directory.
+
+`git lg --date=relative`::
+	Show relative dates instead of `YYYY-MM-DD`.
+
+SEE ALSO
+--------
+linkgit:git-log[1]
+
+GIT
+---
+Part of the linkgit:git[1] suite
