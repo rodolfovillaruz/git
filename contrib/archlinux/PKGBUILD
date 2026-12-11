@@ -1,0 +1,75 @@
+# Maintainer: Rodolfo Villaruz <rodolfo@yes.ph>
+
+pkgname=git-lg-git
+_pkgname=git
+pkgver=2.98.0_rc1.r83266.g0c3f46026b
+pkgrel=1
+pkgdesc='The fast distributed version control system, with "git lg" for a compact graph of all refs'
+arch=('x86_64')
+url='https://github.com/rodolfovillaruz/git'
+license=('GPL-2.0-only' 'LGPL-2.1-or-later')
+depends=('curl' 'expat' 'grep' 'openssl' 'pcre2' 'perl' 'perl-error'
+         'perl-mailtools' 'shadow' 'zlib')
+makedepends=('git' 'asciidoc' 'xmlto' 'python' 'rust')
+optdepends=('tk: gitk and git gui'
+            'openssh: ssh transport and crypto'
+            'perl-libwww: git svn'
+            'perl-term-readkey: git svn and interactive.singlekey setting'
+            'perl-io-socket-ssl: git send-email TLS support'
+            'perl-authen-sasl: git send-email TLS support'
+            'perl-mediawiki-api: git mediawiki support'
+            'perl-datetime-format-iso8601: git mediawiki support'
+            'perl-lwp-protocol-https: git mediawiki https support'
+            'perl-cgi: gitweb (web interface) support'
+            'python: git svn & git p4'
+            'subversion: git svn'
+            'org.freedesktop.secrets: keyring credential helper')
+provides=("git=${pkgver%%.r*}")
+conflicts=('git')
+source=("$_pkgname::git+https://github.com/rodolfovillaruz/git.git")
+sha256sums=('SKIP')
+
+_make_paths=(
+  prefix='/usr'
+  gitexecdir='/usr/lib/git-core'
+  perllibdir="$(/usr/bin/perl -MConfig -wle 'print $Config{installvendorlib}')"
+)
+
+_make_options=(
+  INSTALL_SYMLINKS=1
+  MAN_BOLD_LITERAL=1
+  NO_PERL_CPAN_FALLBACKS=1
+  USE_LIBPCRE2=1
+)
+
+pkgver() {
+  cd "$_pkgname"
+  # The fork carries no tags, so take the base version from GIT-VERSION-GEN
+  # and append the commit count and hash so every push sorts newer.
+  local base
+  base=$(sed -n 's/^DEF_VER=v//p' GIT-VERSION-GEN | tr - _)
+  printf '%s.r%s.g%s' "$base" "$(git rev-list --count HEAD)" \
+    "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd "$_pkgname"
+  make "${_make_paths[@]}" "${_make_options[@]}" all man
+}
+
+package() {
+  cd "$_pkgname"
+  make "${_make_paths[@]}" "${_make_options[@]}" DESTDIR="$pkgdir" \
+    install install-man
+
+  # Shell completion and prompt helpers.
+  install -Dm644 contrib/completion/git-completion.bash \
+    "$pkgdir/usr/share/bash-completion/completions/git"
+  install -Dm644 contrib/completion/git-completion.zsh \
+    "$pkgdir/usr/share/zsh/site-functions/_git"
+  install -Dm644 contrib/completion/git-prompt.sh \
+    "$pkgdir/usr/share/git/completion/git-prompt.sh"
+
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+  install -Dm644 LGPL-2.1 "$pkgdir/usr/share/licenses/$pkgname/LGPL-2.1"
+}
