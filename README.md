@@ -15,6 +15,32 @@ Torvalds with help of a group of hackers around the net.
 
 Please read the file [INSTALL][] for installation instructions.
 
+Installing on Arch Linux
+------------------------
+
+This fork adds `git lg`, a compact one-line-per-commit graph of all
+refs (see [Documentation/git-lg.adoc][]). To build and install it on
+Arch Linux into `~/.local`, leaving the `git` package from pacman
+untouched:
+
+```sh
+sudo pacman -S --needed base-devel curl expat openssl pcre2 perl rust zlib && \
+git clone https://github.com/rodolfovillaruz/git.git git-lg && \
+cd git-lg && \
+make -j"$(nproc)" prefix="$HOME/.local" USE_LIBPCRE2=YesPlease all && \
+make prefix="$HOME/.local" install
+```
+
+Make sure `~/.local/bin` comes before `/usr/bin` in your `PATH`, then
+check it works:
+
+```sh
+git lg -10
+```
+
+To install system-wide instead, use `prefix=/usr/local` and run the
+install step with `sudo`.
+
 Many Git online resources are accessible from <https://git-scm.com/>
 including full documentation and Git related tools.
 
@@ -67,6 +93,7 @@ and the name as (depending on your mood):
  - "goddamn idiotic truckload of sh*t": when it breaks
 
 [INSTALL]: INSTALL
+[Documentation/git-lg.adoc]: Documentation/git-lg.adoc
 [Documentation/gittutorial.adoc]: Documentation/gittutorial.adoc
 [Documentation/giteveryday.adoc]: Documentation/giteveryday.adoc
 [Documentation/gitcvs-migration.adoc]: Documentation/gitcvs-migration.adoc
